@@ -427,8 +427,14 @@ form.enquiry .btn{width:100%}
 
 #chinav-catalogue .catalogue-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 24px;
+  align-items: stretch;
+}
+
+#chinav-catalogue .catalogue-grid:has(.product-card:only-child) {
+  grid-template-columns: minmax(260px, 390px);
+  justify-content: center;
 }
 
 #chinav-catalogue .product-card {
@@ -493,6 +499,30 @@ form.enquiry .btn{width:100%}
 }
 
 #chinav-catalogue .product-description {
+  #chinav-catalogue .product-description.is-collapsed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+#chinav-catalogue .product-more-toggle {
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  color: #173f70;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 0 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#chinav-catalogue .product-specs.is-collapsed li:nth-child(n+4) {
+  display: none;
+}
   color: #64748b;
   font-size: 14px;
   line-height: 1.7;
@@ -1492,8 +1522,21 @@ function renderProduct(product, images) {
   addText(info, 'h3', 'product-name', product.name);
   
   if (product.description) {
-    addText(info, 'p', 'product-description', product.description);
+  const description = addText(info, 'p', 'product-description is-collapsed', product.description);
+
+  if (product.description.length > 120) {
+    const descriptionToggle = addText(info, 'button', 'product-more-toggle', 'Read More');
+    descriptionToggle.type = 'button';
+    descriptionToggle.setAttribute('aria-expanded', 'false');
+
+    descriptionToggle.addEventListener('click', () => {
+      const expanded = description.classList.toggle('is-expanded');
+      description.classList.toggle('is-collapsed', !expanded);
+      descriptionToggle.textContent = expanded ? 'Read Less' : 'Read More';
+      descriptionToggle.setAttribute('aria-expanded', String(expanded));
+    });
   }
+}
 
   const price = document.createElement('div');
   price.className = 'product-price';
@@ -1513,18 +1556,31 @@ function renderProduct(product, images) {
 
   info.appendChild(price);
 
-  const specifications = getSpecifications(product.specifications).slice(0, 5);
+  const specifications = getSpecifications(product.specifications);
 
-  if (specifications.length) {
-    const list = document.createElement('ul');
-    list.className = 'product-specs';
+if (specifications.length) {
+  const list = document.createElement('ul');
+  list.className = 'product-specs is-collapsed';
 
-    specifications.forEach(spec => {
-      addText(list, 'li', '', spec);
+  specifications.forEach(spec => {
+    addText(list, 'li', '', spec);
+  });
+
+  info.appendChild(list);
+
+  if (specifications.length > 3) {
+    const specsToggle = addText(info, 'button', 'product-more-toggle', 'View All Specifications');
+    specsToggle.type = 'button';
+    specsToggle.setAttribute('aria-expanded', 'false');
+
+    specsToggle.addEventListener('click', () => {
+      const expanded = list.classList.toggle('is-expanded');
+      list.classList.toggle('is-collapsed', !expanded);
+      specsToggle.textContent = expanded ? 'Show Less' : 'View All Specifications';
+      specsToggle.setAttribute('aria-expanded', String(expanded));
     });
-
-    info.appendChild(list);
   }
+}
 
   const actions = document.createElement('div');
   actions.className = 'product-actions';
