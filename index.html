@@ -499,7 +499,12 @@ form.enquiry .btn{width:100%}
 }
 
 #chinav-catalogue .product-description {
-  #chinav-catalogue .product-description.is-collapsed {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#chinav-catalogue .product-description.is-collapsed {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -508,6 +513,7 @@ form.enquiry .btn{width:100%}
 
 #chinav-catalogue .product-more-toggle {
   display: inline-flex;
+  align-items: center;
   border: 0;
   background: transparent;
   color: #173f70;
@@ -518,6 +524,10 @@ form.enquiry .btn{width:100%}
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+#chinav-catalogue .product-specs.is-collapsed li:nth-child(n+4) {
+  display: none;
 }
 
 #chinav-catalogue .product-specs.is-collapsed li:nth-child(n+4) {
