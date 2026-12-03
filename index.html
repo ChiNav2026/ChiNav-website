@@ -413,6 +413,185 @@ form.enquiry .btn{width:100%}
   .brand-name{font-size:.95rem}
   .site-logo{height:38px}
 }
+  
+/* ChiNav Product Catalogue */
+#chinav-catalogue {
+  background: #f7f8fa;
+}
+
+#chinav-catalogue .catalogue-heading {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 38px;
+}
+
+#chinav-catalogue .catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+#chinav-catalogue .catalogue-grid:has(.product-card:only-child) {
+  grid-template-columns: minmax(260px, 390px);
+  justify-content: center;
+}
+
+#chinav-catalogue .product-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(16, 36, 58, .06);
+  display: flex;
+  flex-direction: column;
+}
+
+#chinav-catalogue .product-gallery {
+  padding: 14px;
+  background: #fff;
+}
+
+#chinav-catalogue .product-main-image {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  display: block;
+  background: #f8fafc;
+  border-radius: 9px;
+}
+
+#chinav-catalogue .product-thumbnails {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+#chinav-catalogue .product-thumbnails img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+#chinav-catalogue .product-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+#chinav-catalogue .product-brand {
+  color: #a47b24;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+#chinav-catalogue .product-name {
+  color: #10243a;
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+
+#chinav-catalogue .product-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#chinav-catalogue .product-description.is-collapsed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+#chinav-catalogue .product-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: #173f70;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 0 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#chinav-catalogue .product-specs.is-collapsed li:nth-child(n+4) {
+  display: none;
+}
+
+#chinav-catalogue .product-specs.is-collapsed li:nth-child(n+4) {
+  display: none;
+}
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#chinav-catalogue .product-price {
+  margin: 14px 0;
+  color: #10243a;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+#chinav-catalogue .product-mrp {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: line-through;
+  margin-left: 7px;
+}
+
+#chinav-catalogue .product-specs {
+  margin: 8px 0 18px;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+#chinav-catalogue .product-actions {
+  margin-top: auto;
+}
+
+#chinav-catalogue .product-actions .btn {
+  width: 100%;
+  text-align: center;
+}
+
+#chinav-catalogue .catalogue-status {
+  text-align: center;
+  color: #64748b;
+  padding: 24px 12px;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 960px) {
+  #chinav-catalogue .catalogue-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  #chinav-catalogue .catalogue-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #chinav-catalogue .product-main-image {
+    height: 240px;
+  }
+}
 </style>
 </head>
 <body>
@@ -552,6 +731,18 @@ form.enquiry .btn{width:100%}
   </div>
 </section>
 
+<section id="chinav-catalogue" class="section">
+  <div class="container">
+    <span class="label">Our Products</span>
+    <h2 class="title">Products for Your Business</h2>
+    <p class="intro">Explore our business software and hardware solutions. Contact ChiNav for product details and pricing.</p>
+
+    <div id="chinav-product-grid" class="catalogue-grid">
+      <p class="catalogue-status">Loading products...</p>
+    </div>
+  </div>
+</section>
+  
 <section id="partners">
   <div class="container">
     <span class="label">Featured Partners</span>
@@ -1231,6 +1422,260 @@ if (sessionData.session) {
 </script>
 
 <!-- ChiNav Supabase Admin Login End -->
+  
+<!-- ChiNav Live Product Catalogue -->
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const catalogueSupabase = createClient(
+  'https://cqothhbfkhhqqqlkqmgj.supabase.co',
+  'sb_publishable_rxPvRMvfNgWglydnE03saA_bEXnfN0U'
+);
+
+const productGrid = document.getElementById('chinav-product-grid');
+
+function addText(parent, tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value ?? '';
+  parent.appendChild(element);
+  return element;
+}
+
+function formatPrice(value) {
+  if (value === null || value === undefined || value === '') return '';
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0
+  }).format(Number(value));
+}
+
+function getSpecifications(specs) {
+  if (Array.isArray(specs)) {
+    return specs.map(item =>
+      typeof item === 'string' ? item : JSON.stringify(item)
+    );
+  }
+
+  if (specs && typeof specs === 'object') {
+    return Object.entries(specs).map(([key, value]) => {
+      const detail = typeof value === 'object'
+        ? JSON.stringify(value)
+        : String(value);
+      return key + ': ' + detail;
+    });
+  }
+
+  return [];
+}
+
+function renderProduct(product, images) {
+  const card = document.createElement('article');
+  card.className = 'product-card';
+
+  const gallery = document.createElement('div');
+  gallery.className = 'product-gallery';
+
+  const mainImage = document.createElement('img');
+  mainImage.className = 'product-main-image';
+  mainImage.alt = product.name || 'ChiNav product';
+  mainImage.loading = 'lazy';
+
+  if (images.length) {
+    mainImage.src = images[0].url;
+  } else {
+    mainImage.alt = 'No product image available';
+  }
+
+  gallery.appendChild(mainImage);
+
+  if (images.length > 1) {
+    const thumbnails = document.createElement('div');
+    thumbnails.className = 'product-thumbnails';
+
+    images.forEach(image => {
+      const thumb = document.createElement('img');
+      thumb.src = image.url;
+      thumb.alt = image.alt || product.name || 'Product photo';
+      thumb.loading = 'lazy';
+      thumb.tabIndex = 0;
+      thumb.style.cursor = 'pointer';
+
+      const selectImage = () => {
+        mainImage.src = image.url;
+      };
+
+      thumb.addEventListener('click', selectImage);
+      thumb.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectImage();
+        }
+      });
+
+      thumbnails.appendChild(thumb);
+    });
+
+    gallery.appendChild(thumbnails);
+  }
+
+  card.appendChild(gallery);
+
+  const info = document.createElement('div');
+  info.className = 'product-info';
+
+  if (product.brand) {
+    addText(info, 'span', 'product-brand', product.brand);
+  }
+
+  addText(info, 'h3', 'product-name', product.name);
+  
+  if (product.description) {
+  const description = addText(info, 'p', 'product-description is-collapsed', product.description);
+
+  if (product.description.length > 120) {
+    const descriptionToggle = addText(info, 'button', 'product-more-toggle', 'Read More');
+    descriptionToggle.type = 'button';
+    descriptionToggle.setAttribute('aria-expanded', 'false');
+
+    descriptionToggle.addEventListener('click', () => {
+      const expanded = description.classList.toggle('is-expanded');
+      description.classList.toggle('is-collapsed', !expanded);
+      descriptionToggle.textContent = expanded ? 'Read Less' : 'Read More';
+      descriptionToggle.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+}
+
+  const price = document.createElement('div');
+  price.className = 'product-price';
+
+  if (product.selling_price !== null && product.selling_price !== undefined) {
+    price.appendChild(document.createTextNode(formatPrice(product.selling_price)));
+
+    if (
+      product.mrp &&
+      Number(product.mrp) > Number(product.selling_price)
+    ) {
+      addText(price, 'span', 'product-mrp', formatPrice(product.mrp));
+    }
+  } else {
+    price.textContent = 'Contact for price';
+  }
+
+  info.appendChild(price);
+
+  const specifications = getSpecifications(product.specifications);
+
+if (specifications.length) {
+  const list = document.createElement('ul');
+  list.className = 'product-specs is-collapsed';
+
+  specifications.forEach(spec => {
+    addText(list, 'li', '', spec);
+  });
+
+  info.appendChild(list);
+
+  if (specifications.length > 3) {
+    const specsToggle = addText(info, 'button', 'product-more-toggle', 'View All Specifications');
+    specsToggle.type = 'button';
+    specsToggle.setAttribute('aria-expanded', 'false');
+
+    specsToggle.addEventListener('click', () => {
+      const expanded = list.classList.toggle('is-expanded');
+      list.classList.toggle('is-collapsed', !expanded);
+      specsToggle.textContent = expanded ? 'Show Less' : 'View All Specifications';
+      specsToggle.setAttribute('aria-expanded', String(expanded));
+    });
+  }
+}
+
+  const actions = document.createElement('div');
+  actions.className = 'product-actions';
+
+  const enquiry = document.createElement('a');
+  enquiry.className = 'btn btn-gold';
+  enquiry.textContent = 'Enquire on WhatsApp';
+  enquiry.href = 'https://wa.me/918102044459?text=' +
+    encodeURIComponent('Hi ChiNav, I am interested in ' + product.name + '. Please share more details.');
+  enquiry.target = '_blank';
+  enquiry.rel = 'noopener noreferrer';
+
+  actions.appendChild(enquiry);
+  info.appendChild(actions);
+  card.appendChild(info);
+
+  productGrid.appendChild(card);
+}
+
+async function loadProducts() {
+  productGrid.replaceChildren();
+  addText(productGrid, 'p', 'catalogue-status', 'Loading products...');
+
+  try {
+    const { data: products, error } = await catalogueSupabase
+      .from('products')
+      .select('id, name, brand, description, specifications, mrp, selling_price')
+      .eq('status', 'published')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    productGrid.replaceChildren();
+
+    if (!products || products.length === 0) {
+      addText(productGrid, 'p', 'catalogue-status',
+        'New products will be displayed here soon. Please contact ChiNav for assistance.');
+      return;
+    }
+
+    const productIds = products.map(product => product.id);
+
+    const { data: photoRows, error: photoError } = await catalogueSupabase
+      .from('product_images')
+      .select('product_id, storage_path, alt_text, sort_order')
+      .in('product_id', productIds)
+      .order('sort_order', { ascending: true });
+
+    if (photoError) throw photoError;
+
+    const imageMap = {};
+
+    (photoRows || []).forEach(photo => {
+      const result = catalogueSupabase.storage
+        .from('chinav-products')
+        .getPublicUrl(photo.storage_path);
+
+      if (!imageMap[photo.product_id]) {
+        imageMap[photo.product_id] = [];
+      }
+
+      imageMap[photo.product_id].push({
+        url: result.data.publicUrl,
+        alt: photo.alt_text
+      });
+    });
+
+    products.forEach(product => {
+      renderProduct(product, imageMap[product.id] || []);
+    });
+
+  } catch (error) {
+    console.error('ChiNav catalogue error:', error);
+    productGrid.replaceChildren();
+    addText(productGrid, 'p', 'catalogue-status',
+      'Products could not be loaded right now. Please contact ChiNav on WhatsApp.');
+  }
+}
+
+if (productGrid) {
+  loadProducts();
+}
+</script>
+<!-- ChiNav Live Product Catalogue End -->
   
 </body>
 </html>
